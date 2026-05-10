@@ -12,6 +12,7 @@ obj/
 # Node / Frontend
 node_modules/
 dist/
+coverage/
 .vite/
 *.local
 .env.production
