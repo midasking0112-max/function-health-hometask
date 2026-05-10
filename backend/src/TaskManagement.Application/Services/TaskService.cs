@@ -31,6 +31,9 @@ public class TaskService : ITaskService
             filter.Status,
             filter.Priority,
             filter.CategoryId,
+            filter.OverdueOnly,
+            filter.SortBy,
+            filter.SortDir,
             filter.Page,
             filter.PageSize,
             cancellationToken);
@@ -127,7 +130,12 @@ public class TaskService : ITaskService
     {
         var allFilter = new TaskFilter { Page = 1, PageSize = int.MaxValue };
 
-        var (items, _) = await _taskRepository.GetAllAsync(null, null, null, null, 1, int.MaxValue, cancellationToken);
+        var (items, _) = await _taskRepository.GetAllAsync(
+            null, null, null, null,
+            overdueOnly: false,
+            sortBy: TaskSortBy.CreatedAt,
+            sortDir: SortDirection.Desc,
+            page: 1, pageSize: int.MaxValue, cancellationToken);
         var taskList = items.ToList();
 
         return new Dictionary<string, int>

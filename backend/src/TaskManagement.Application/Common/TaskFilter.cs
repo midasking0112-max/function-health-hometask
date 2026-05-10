@@ -8,6 +8,9 @@ public class TaskFilter
     public TaskItemStatus? Status { get; set; }
     public Priority? Priority { get; set; }
     public Guid? CategoryId { get; set; }
+    public bool OverdueOnly { get; set; } = false;
+    public TaskSortBy SortBy { get; set; } = TaskSortBy.CreatedAt;
+    public SortDirection SortDir { get; set; } = SortDirection.Desc;
 
     private int _page = 1;
     public int Page

@@ -27,6 +27,9 @@ public class TaskRepository : ITaskRepository
         TaskItemStatus? status,
         Priority? priority,
         Guid? categoryId,
+        bool overdueOnly,
+        TaskSortBy sortBy,
+        SortDirection sortDir,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
@@ -52,10 +55,28 @@ public class TaskRepository : ITaskRepository
         if (categoryId.HasValue)
             query = query.Where(t => t.CategoryId == categoryId.Value);
 
+        if (overdueOnly)
+            query = query.Where(t =>
+                t.DueDate.HasValue &&
+                t.DueDate.Value < DateTime.UtcNow &&
+                t.Status != TaskItemStatus.Done);
+
+        // ── Sorting ───────────────────────────────────────────────────────────
+        query = (sortBy, sortDir) switch
+        {
+            (TaskSortBy.DueDate,   SortDirection.Asc)  => query.OrderBy(t => t.DueDate).ThenByDescending(t => t.CreatedAt),
+            (TaskSortBy.DueDate,   SortDirection.Desc) => query.OrderByDescending(t => t.DueDate).ThenByDescending(t => t.CreatedAt),
+            (TaskSortBy.Priority,  SortDirection.Asc)  => query.OrderBy(t => t.Priority).ThenByDescending(t => t.CreatedAt),
+            (TaskSortBy.Priority,  SortDirection.Desc) => query.OrderByDescending(t => t.Priority).ThenByDescending(t => t.CreatedAt),
+            (TaskSortBy.Title,     SortDirection.Asc)  => query.OrderBy(t => t.Title),
+            (TaskSortBy.Title,     SortDirection.Desc) => query.OrderByDescending(t => t.Title),
+            (_,                    SortDirection.Asc)  => query.OrderBy(t => t.CreatedAt),
+            _                                          => query.OrderByDescending(t => t.CreatedAt)
+        };
+
         var totalCount = await query.CountAsync(cancellationToken);
 
         var items = await query
-            .OrderByDescending(t => t.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

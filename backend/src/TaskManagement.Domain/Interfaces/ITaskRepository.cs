@@ -12,6 +12,9 @@ public interface ITaskRepository
         TaskItemStatus? status,
         Priority? priority,
         Guid? categoryId,
+        bool overdueOnly,
+        TaskSortBy sortBy,
+        SortDirection sortDir,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);

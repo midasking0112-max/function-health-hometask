@@ -179,7 +179,7 @@ public class TaskServiceTests
             BuildTask(Guid.NewGuid(), "T4", TaskItemStatus.Todo, dueDate: DateTime.UtcNow.AddDays(-1))
         };
 
-        _taskRepo.Setup(r => r.GetAllAsync(null, null, null, null, 1, int.MaxValue, default))
+        _taskRepo.Setup(r => r.GetAllAsync(null, null, null, null, false, TaskSortBy.CreatedAt, SortDirection.Desc, 1, int.MaxValue, default))
                  .ReturnsAsync((tasks, tasks.Count));
 
         var summary = await _sut.GetTaskSummaryAsync();

@@ -44,7 +44,7 @@ public class TaskRepositoryTests : IDisposable
     {
         await SeedTasksAsync();
 
-        var (items, total) = await _sut.GetAllAsync(null, TaskItemStatus.Done, null, null, 1, 10);
+        var (items, total) = await _sut.GetAllAsync(null, TaskItemStatus.Done, null, null, false, TaskSortBy.CreatedAt, SortDirection.Desc, 1, 10);
 
         total.Should().Be(1);
         items.All(t => t.Status == TaskItemStatus.Done).Should().BeTrue();
@@ -55,7 +55,7 @@ public class TaskRepositoryTests : IDisposable
     {
         await SeedTasksAsync();
 
-        var (items, total) = await _sut.GetAllAsync("unique", null, null, null, 1, 10);
+        var (items, total) = await _sut.GetAllAsync("unique", null, null, null, false, TaskSortBy.CreatedAt, SortDirection.Desc, 1, 10);
 
         total.Should().Be(1);
         items.First().Title.Should().Contain("Unique");
@@ -111,8 +111,8 @@ public class TaskRepositoryTests : IDisposable
             });
         }
 
-        var (page1, total) = await _sut.GetAllAsync(null, null, null, null, 1, 10);
-        var (page2, _)     = await _sut.GetAllAsync(null, null, null, null, 2, 10);
+        var (page1, total) = await _sut.GetAllAsync(null, null, null, null, false, TaskSortBy.CreatedAt, SortDirection.Desc, 1, 10);
+        var (page2, _)     = await _sut.GetAllAsync(null, null, null, null, false, TaskSortBy.CreatedAt, SortDirection.Desc, 2, 10);
 
         total.Should().Be(15);
         page1.Count().Should().Be(10);
