@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+.vs/
+*.nupkg
+
+# Node / Frontend
+node_modules/
+dist/
+.vite/
+*.local
+.env.production
+
+# OS
+.DS_Store
+Thumbs.db
