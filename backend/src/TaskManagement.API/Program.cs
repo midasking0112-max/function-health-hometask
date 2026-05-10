@@ -74,7 +74,9 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    context.Database.EnsureCreated();
+    // Migrate() applies any pending migrations and creates the DB if it doesn't exist.
+    // Safe to call on every startup — a no-op when schema is already up to date.
+    context.Database.Migrate();
     await DbSeeder.SeedAsync(context);
 }
 
