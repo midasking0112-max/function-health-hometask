@@ -4,17 +4,16 @@
     <SummaryCards :summary="taskStore.summary" class="mb-6" />
 
     <!-- Toolbar -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+    <div class="mb-4">
       <FilterBar
         :filter="taskStore.filter"
         :categories="categoryStore.categories"
         @update:filter="taskStore.fetchTasks($event)"
         @reset="taskStore.resetFilter()"
-      />
-      <div class="flex gap-2 shrink-0">
-        <button class="btn-secondary text-xs" @click="showCategoryModal = true">+ Category</button>
-        <button class="btn-primary" @click="openCreate">+ New Task</button>
-      </div>
+      >
+        <button class="btn-secondary whitespace-nowrap" @click="showCategoryModal = true">+ Category</button>
+        <button class="btn-primary whitespace-nowrap" @click="openCreate">+ New Task</button>
+      </FilterBar>
     </div>
 
     <!-- Loading -->
