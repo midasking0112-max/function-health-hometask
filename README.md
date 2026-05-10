@@ -117,6 +117,9 @@ npm run type-check
 | `status` | `Todo` \| `InProgress` \| `Done` | Filter by status |
 | `priority` | `Low` \| `Medium` \| `High` \| `Critical` | Filter by priority |
 | `categoryId` | guid | Filter by category |
+| `overdueOnly` | bool | When `true`, returns only overdue tasks |
+| `sortBy` | `CreatedAt` \| `DueDate` \| `Priority` \| `Title` | Sort field (default: `CreatedAt`) |
+| `sortDir` | `Asc` \| `Desc` | Sort direction (default: `Desc`) |
 | `page` | int (≥1) | Page number (default: 1) |
 | `pageSize` | int (1-100) | Items per page (default: 10) |
 
@@ -137,7 +140,8 @@ npm run type-check
 - **Categorization** — Color-coded categories per task
 - **Priority levels** — Low / Medium / High / Critical with visual badges
 - **Due dates** — Overdue indicator (red border + badge)
-- **Search & filter** — Real-time filter on title/description, status, priority, category
+- **Search & filter** — Real-time filter on title/description, status, priority, category, overdue-only flag
+- **Sort** — Sort by created date, due date, priority, or title in ascending or descending order
 - **Pagination** — Server-side with smart page number display
 - **Soft delete** — Tasks are never hard-deleted; `IsDeleted` global query filter hides them
 - **Summary cards** — Live task counts by status + overdue count
@@ -153,6 +157,8 @@ npm run type-check
 **Clean Architecture layers** were chosen to make the service layer independently testable without spinning up the HTTP stack. The `ITaskRepository` and `ICategoryRepository` interfaces live in `Domain` so they can be mocked in tests without any EF dependency.
 
 **SQLite** is used as the default because it requires zero setup for the reviewer. The `DbContext` is configured through `IOptions` — switching to SQL Server is a one-line change in `appsettings.json` (swap the provider and connection string).
+
+**EF Core migrations** (`InitialCreate`) are used instead of `EnsureCreated`, so the schema is versioned and can be evolved safely with `dotnet ef migrations add <Name>`. `Database.Migrate()` runs on startup — it is a no-op when the schema is already current.
 
 **Soft delete** via `IsDeleted` + a global EF query filter protects against accidental data loss. All normal queries automatically exclude deleted records; `IgnoreQueryFilters()` is used only where intentional (e.g., the `DeleteAsync` idempotency check).
 
@@ -181,7 +187,7 @@ npm run type-check
 | **Authentication / authorization** | Add JWT bearer auth (ASP.NET Core Identity or Auth0/Okta). Scope tasks to the authenticated user. |
 | **Role-based access** | Admin vs. regular-user roles; admins can see and manage all users' tasks. |
 | **Audit trail** | Store `CreatedBy` / `UpdatedBy` user IDs; use a `ShadowProperty` or `AuditEntry` table. |
-| **Database migration** | Replace `EnsureCreated` with EF Core migrations (`dotnet ef migrations add`) for production schema evolution. |
+| **Database migration** | ✅ EF Core migrations in place (`InitialCreate`). Add future migrations with `dotnet ef migrations add <Name>`. |
 | **Real-time updates** | Add SignalR hub so concurrent users see status changes without polling. |
 | **Drag-and-drop Kanban** | Integrate `vue-draggable-plus` — the `PATCH /status` endpoint is already ready for it. |
 | **E2E tests** | Playwright tests covering the happy paths (create → kanban move → delete). |

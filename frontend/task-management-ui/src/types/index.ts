@@ -66,6 +66,18 @@ export interface CreateCategoryRequest {
   color: string
 }
 
+export enum TaskSortBy {
+  CreatedAt = 'CreatedAt',
+  DueDate   = 'DueDate',
+  Priority  = 'Priority',
+  Title     = 'Title'
+}
+
+export enum SortDirection {
+  Asc  = 'Asc',
+  Desc = 'Desc'
+}
+
 // ─── Pagination ───────────────────────────────────────────────────────────────
 
 export interface PagedResult<T> {
@@ -83,6 +95,9 @@ export interface TaskFilter {
   status?: TaskItemStatus | ''
   priority?: Priority | ''
   categoryId?: string
+  overdueOnly?: boolean
+  sortBy?: TaskSortBy
+  sortDir?: SortDirection
   page: number
   pageSize: number
 }

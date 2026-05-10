@@ -58,6 +58,47 @@
       </select>
     </div>
 
+    <!-- Sort by -->
+    <div class="w-36">
+      <label class="label">Sort by</label>
+      <select
+        :value="filter.sortBy"
+        class="input"
+        @change="update('sortBy', ($event.target as HTMLSelectElement).value)"
+      >
+        <option value="CreatedAt">Created</option>
+        <option value="DueDate">Due date</option>
+        <option value="Priority">Priority</option>
+        <option value="Title">Title</option>
+      </select>
+    </div>
+
+    <!-- Sort direction -->
+    <div class="w-28">
+      <label class="label">Order</label>
+      <select
+        :value="filter.sortDir"
+        class="input"
+        @change="update('sortDir', ($event.target as HTMLSelectElement).value)"
+      >
+        <option value="Desc">Desc</option>
+        <option value="Asc">Asc</option>
+      </select>
+    </div>
+
+    <!-- Overdue toggle -->
+    <div class="flex flex-col justify-end h-[62px]">
+      <label class="flex items-center gap-2 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-300 text-red-500 focus:ring-red-400"
+          :checked="filter.overdueOnly"
+          @change="update('overdueOnly', ($event.target as HTMLInputElement).checked)"
+        />
+        <span class="text-sm text-slate-700 whitespace-nowrap">Overdue only</span>
+      </label>
+    </div>
+
     <!-- Reset -->
     <button class="btn-secondary h-[38px]" @click="$emit('reset')">Reset</button>
   </div>
@@ -76,7 +117,7 @@ const emit = defineEmits<{
   (e: 'reset'): void
 }>()
 
-function update(key: keyof TaskFilter, value: string): void {
+function update(key: keyof TaskFilter, value: string | boolean): void {
   emit('update:filter', { [key]: value, page: 1 })
 }
 </script>

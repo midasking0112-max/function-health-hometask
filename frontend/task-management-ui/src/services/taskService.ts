@@ -11,15 +11,18 @@ import type {
 
 const BASE = '/api/v1/tasks'
 
-function buildParams(filter: TaskFilter): Record<string, string | number> {
-  const params: Record<string, string | number> = {
+function buildParams(filter: TaskFilter): Record<string, string | number | boolean> {
+  const params: Record<string, string | number | boolean> = {
     page: filter.page,
     pageSize: filter.pageSize
   }
-  if (filter.search)     params.search     = filter.search
-  if (filter.status)     params.status     = filter.status
-  if (filter.priority)   params.priority   = filter.priority
-  if (filter.categoryId) params.categoryId = filter.categoryId
+  if (filter.search)      params.search      = filter.search
+  if (filter.status)      params.status      = filter.status
+  if (filter.priority)    params.priority    = filter.priority
+  if (filter.categoryId)  params.categoryId  = filter.categoryId
+  if (filter.overdueOnly) params.overdueOnly = true
+  if (filter.sortBy)      params.sortBy      = filter.sortBy
+  if (filter.sortDir)     params.sortDir     = filter.sortDir
   return params
 }
 

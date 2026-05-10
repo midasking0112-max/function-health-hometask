@@ -8,7 +8,7 @@ import type {
   UpdateTaskRequest,
   TaskSummary
 } from '@/types'
-import { TaskItemStatus } from '@/types'
+import { TaskItemStatus, TaskSortBy, SortDirection } from '@/types'
 import * as taskService from '@/services/taskService'
 
 export const useTaskStore = defineStore('tasks', () => {
@@ -20,12 +20,15 @@ export const useTaskStore = defineStore('tasks', () => {
   const summary      = ref<TaskSummary | null>(null)
 
   const filter = ref<TaskFilter>({
-    page:     1,
-    pageSize: 12,
-    search:   '',
-    status:   '',
-    priority: '',
-    categoryId: ''
+    page:       1,
+    pageSize:   12,
+    search:     '',
+    status:     '',
+    priority:   '',
+    categoryId: '',
+    overdueOnly: false,
+    sortBy:     TaskSortBy.CreatedAt,
+    sortDir:    SortDirection.Desc
   })
 
   // ── Computed ───────────────────────────────────────────────────────────────
@@ -101,7 +104,10 @@ export const useTaskStore = defineStore('tasks', () => {
   }
 
   function resetFilter(): Promise<void> {
-    return fetchTasks({ page: 1, search: '', status: '', priority: '', categoryId: '' })
+    return fetchTasks({
+      page: 1, search: '', status: '', priority: '', categoryId: '',
+      overdueOnly: false, sortBy: TaskSortBy.CreatedAt, sortDir: SortDirection.Desc
+    })
   }
 
   return {
